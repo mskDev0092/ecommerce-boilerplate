@@ -3,48 +3,74 @@
 import { useCart } from "@/app/CartContext";
 
 export default function CartPage() {
-  const { cartItems, removeFromCart } = useCart();
+  const { cartItems, decrementItemQuantity, clearCart } = useCart();
 
-  const totalPrice = cartItems.reduce((total, item) => {
-    const price = parseFloat(item.price.replace("$", ""));
-    return total + price;
-  }, 0);
+  const totalPrice = cartItems.reduce(
+    (total, item) => total + item.price * item.quantity,
+    0
+  );
 
   return (
-    <div className="container mx-auto p-4">
-      <h1 className="text-3xl font-bold mb-6">Your Cart</h1>
+    <div className="container mx-auto p-6">
+      <h1 className="text-4xl font-bold text-center text-gray-900 mb-6">
+        Your Cart
+      </h1>
+
       {cartItems.length === 0 ? (
-        <p>Your cart is empty!</p>
+        <p className="text-lg text-center text-gray-600">
+          Your cart is empty. Start shopping now!
+        </p>
       ) : (
-        <ul className="space-y-4">
-          {cartItems.map((item) => (
-            <li
-              key={item.id}
-              className="flex justify-between items-center bg-white p-4 shadow rounded"
-            >
-              <div>
-                <h2 className="text-lg font-semibold">{item.name}</h2>
-                <p>{item.price}</p>
-              </div>
-              <button
-                className="px-4 py-2 bg-red-500 text-white rounded"
-                onClick={() => removeFromCart(item.id)}
+        <>
+          <ul className="space-y-6">
+            {cartItems.map((item) => (
+              <li
+                key={item._id.$oid}
+                className="flex items-center justify-between bg-white p-4 rounded-lg shadow-lg"
               >
-                Remove
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
-      {cartItems.length > 0 && (
-        <div className="mt-6">
-          <h2 className="text-lg font-semibold">
-            Total: ${totalPrice.toFixed(2)}
-          </h2>
-          <button className="mt-4 px-6 py-3 bg-green-500 text-white rounded">
-            Checkout
-          </button>
-        </div>
+                {/* Product Image */}
+                <img
+                  src={item.imageUrl}
+                  alt={item.name}
+                  className="h-20 w-20 object-cover rounded-lg"
+                />
+
+                {/* Product Details */}
+                <div className="flex-1 ml-4">
+                  <h2 className="text-xl font-semibold text-gray-800">
+                    {item.name}
+                  </h2>
+                  <p className="text-sm text-gray-500">{item.description}</p>
+                  <p className="text-lg text-gray-900 font-medium mt-1">
+                    ${item.price.toFixed(2)}
+                  </p>
+                  <div className="flex items-center justify-between mt-2 text-gray-700">
+                    <span className="text-sm">Quantity: {item.quantity}</span>
+                    <button
+                      className="text-red-500 hover:text-red-700"
+                      onClick={() => decrementItemQuantity(item._id.$oid)}
+                    >
+                      Remove
+                    </button>
+                  </div>
+                </div>
+              </li>
+            ))}
+          </ul>
+
+          {/* Total and Clear Cart */}
+          <div className="mt-8 flex justify-between items-center border-t pt-6">
+            <p className="text-2xl font-bold text-gray-900">
+              Total: ${totalPrice.toFixed(2)}
+            </p>
+            <button
+              className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+              onClick={clearCart}
+            >
+              Clear Cart
+            </button>
+          </div>
+        </>
       )}
     </div>
   );
