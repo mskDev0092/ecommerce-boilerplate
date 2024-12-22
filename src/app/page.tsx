@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import products from "@/app/data/products.json"; // Assuming product data is in this file
+import Link from "next/link"; // Import the Link component from next/link
+import products from "@/app/data/products.json"; // Assuming product data is here
 import CategoryFilter from "@/app/components/CategoryFilter";
 import { useCart } from "@/app/CartContext";
 
@@ -28,44 +29,42 @@ export default function HomePage() {
         {filteredProducts.map((product) => (
           <div
             key={product._id.$oid}
-            className="bg-white rounded-lg shadow-lg overflow-hidden flex flex-col"
+            className="bg-white rounded-lg shadow-lg overflow-hidden flex flex-col group hover:shadow-2xl transition-shadow"
           >
-            {/* Image */}
-            <div className="flex-grow">
-              <img
-                src={product.imageUrl}
-                alt={product.name}
-                className="h-48 w-full object-cover"
-              />
-            </div>
-
-            {/* Content */}
-            <div className="p-4 flex flex-col">
-              <h2 className="text-lg font-bold text-gray-800">
-                {product.name}
-              </h2>
-              <p className="text-sm text-gray-600 mb-2">
-                {product.description.length > 100
-                  ? `${product.description.slice(0, 100)}...`
-                  : product.description}
-              </p>
-              <p className="text-blue-600 font-semibold mb-2">
-                ${product.price.toFixed(2)}
-              </p>
-              <div className="text-sm text-gray-600 mb-4">
-                <p>
-                  Seller: <strong>{product.seller.name}</strong>
-                </p>
-                <p>Rating: {product.seller.rating} ⭐</p>
-                <p>Contact: {product.seller.contact}</p>
+            {/* Link to individual product page */}
+            <Link href={`/product/${product._id.$oid}`}>
+              {/* Image */}
+              <div className="flex-grow">
+                <img
+                  src={product.imageUrl}
+                  alt={product.name}
+                  className="h-48 w-full object-cover group-hover:scale-105 transition-transform"
+                />
               </div>
-              <button
-                className="mt-auto px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600"
-                onClick={() => addToCart(product)}
-              >
-                Add to Cart
-              </button>
-            </div>
+
+              {/* Content */}
+              <div className="p-4 flex flex-col">
+                <h2 className="text-lg font-bold text-gray-800 group-hover:text-blue-600 transition-colors">
+                  {product.name}
+                </h2>
+                <p className="text-sm text-gray-600 mb-2">
+                  {product.description.length > 100
+                    ? `${product.description.slice(0, 100)}...`
+                    : product.description}
+                </p>
+                <p className="text-blue-600 font-semibold mb-2">
+                  ${product.price.toFixed(2)}
+                </p>
+              </div>
+            </Link>
+
+            {/* Add to Cart Button */}
+            <button
+              className="mt-auto px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600"
+              onClick={() => addToCart(product)}
+            >
+              Add to Cart
+            </button>
           </div>
         ))}
       </div>

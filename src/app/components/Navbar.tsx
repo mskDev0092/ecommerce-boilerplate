@@ -30,17 +30,7 @@ export default function Navbar() {
           >
             Home
           </Link>
-          <Link
-            href="/cart"
-            className="relative text-lg font-medium hover:text-yellow-300 transition-colors"
-          >
-            Cart
-            {cartCount > 0 && (
-              <span className="absolute -top-2 -right-2 bg-red-500 text-white text-xs px-2 py-1 rounded-full">
-                {cartCount}
-              </span>
-            )}
-          </Link>
+
           <Link
             href="/login"
             className="text-lg font-medium hover:text-yellow-300 transition-colors"
@@ -53,15 +43,36 @@ export default function Navbar() {
           >
             Signup
           </Link>
-        </div>
 
+          <Link
+            href="/cart"
+            className="relative flex items-center text-lg font-medium hover:text-yellow-300 transition-colors"
+          >
+            <img
+              src="/images/cart.png"
+              alt="cart"
+              className="h-6 w-6 mr-2" // Adjust the size of the cart icon
+            />
+
+            {cartCount > 0 && (
+              <span className="absolute -top-2 -right-2 bg-red-500 text-white text-xs px-2 py-1 rounded-full">
+                {cartCount}
+              </span>
+            )}
+          </Link>
+        </div>
         {/* Mobile Menu Button (Hamburger) */}
         <div className="md:hidden flex items-center space-x-4">
           <Link
             href="/cart"
-            className="relative text-white text-lg font-medium"
+            className="relative flex items-center text-lg font-medium hover:text-yellow-300 transition-colors"
           >
-            Cart
+            <img
+              src="/images/cart.png"
+              alt="cart"
+              className="h-6 w-6 mr-2" // Adjust the size of the cart icon
+            />
+
             {cartCount > 0 && (
               <span className="absolute -top-2 -right-2 bg-red-500 text-white text-xs px-2 py-1 rounded-full">
                 {cartCount}
@@ -69,10 +80,16 @@ export default function Navbar() {
             )}
           </Link>
           <button
-            className="text-white text-3xl"
+            className="text-white"
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
           >
-            {isMobileMenuOpen ? "✖" : "☰"}
+            <img
+              src={
+                isMobileMenuOpen ? "/images/close.png" : "/images/settings.png"
+              } // replace with your image path for the menu icon
+              alt={isMobileMenuOpen ? "Close" : "Menu"}
+              className="h-6 w-6" // Adjust the size as needed
+            />
           </button>
         </div>
       </div>
@@ -110,16 +127,6 @@ export default function Navbar() {
           </Link>
         </div>
       )}
-
-      {/* Centered Hamburger Button on Mobile */}
-      <div className="md:hidden fixed bottom-4 left-1/2 transform -translate-x-1/2 z-50">
-        <button
-          className="text-white text-3xl"
-          onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-        >
-          {isMobileMenuOpen ? "✖" : "☰"}
-        </button>
-      </div>
     </nav>
   );
 }
