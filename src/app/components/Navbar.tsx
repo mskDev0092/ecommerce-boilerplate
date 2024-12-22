@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCart } from "@/app/CartContext";
+import { useCart } from "./CartContext";
 import { useState } from "react";
 
 export default function Navbar() {
@@ -42,6 +42,12 @@ export default function Navbar() {
             className="text-lg font-medium hover:text-yellow-300 transition-colors"
           >
             Signup
+          </Link>
+          <Link
+            href="/management"
+            className="text-lg font-medium hover:text-yellow-300 transition-colors"
+          >
+            Manage
           </Link>
 
           <Link

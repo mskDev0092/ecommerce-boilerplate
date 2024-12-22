@@ -1,10 +1,11 @@
 "use client";
 
-import { useCart } from "@/app/CartContext";
+import { useCart } from "@/app/components/CartContext";
 
 export default function CartPage() {
   const { cartItems, decrementItemQuantity, clearCart } = useCart();
 
+  // Calculate total price for cart items
   const totalPrice = cartItems.reduce(
     (total, item) => total + item.price * item.quantity,
     0
@@ -25,7 +26,7 @@ export default function CartPage() {
           <ul className="space-y-6">
             {cartItems.map((item) => (
               <li
-                key={item._id.$oid}
+                key={item._id} // Assuming '_id' is the MongoDB ObjectID or product ID
                 className="flex items-center justify-between bg-white p-4 rounded-lg shadow-lg"
               >
                 {/* Product Image */}
@@ -48,7 +49,7 @@ export default function CartPage() {
                     <span className="text-sm">Quantity: {item.quantity}</span>
                     <button
                       className="text-red-500 hover:text-red-700"
-                      onClick={() => decrementItemQuantity(item._id.$oid)}
+                      onClick={() => decrementItemQuantity(item._id)} // Adjusted to work with MongoDB's _id
                     >
                       Remove
                     </button>

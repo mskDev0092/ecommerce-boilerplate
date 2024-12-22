@@ -1,36 +1,83 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import products from "@/app/data/products.json"; // Assuming product data is here
-import { useCart } from "@/app/CartContext"; // Assuming the useCart hook is used for cart management
+import React, { useEffect, useState } from "react";
+import { notFound } from "next/navigation";
+import { useCart } from "@/app/components/CartContext";
 
-const ProductDetailPage = ({ params }) => {
-  const { id } = params; // Access the dynamic `id` from params
-  const [product, setProduct] = useState(null);
-  const { addToCart } = useCart(); // Hook to add items to the cart
+interface Product {
+  id: string;
+  name: string;
+  description: string;
+  price: number;
+  imageUrl: string;
+  seller?: {
+    name?: string;
+    rating?: number;
+    contact?: string;
+  };
+}
 
-  // Find the product based on the dynamic ID from the URL
+const ProductDetailPage = ({ params }: { params: { id: string } }) => {
+  const [product, setProduct] = useState<Product | null>(null);
+  const [loading, setLoading] = useState<boolean>(true);
+  const [error, setError] = useState<string>("");
+  const { addToCart } = useCart();
+  // Unwrap the `params` object directly, since it's already passed as part of the URL
+  const { id } = params;
+
   useEffect(() => {
-    const selectedProduct = products.find((product) => product._id.$oid === id);
-    setProduct(selectedProduct);
-  }, [id]); // Runs when the `id` changes
+    const fetchProduct = async () => {
+      if (!id) {
+        setError("Invalid product ID");
+        setLoading(false);
+        return;
+      }
+
+      try {
+        const res = await fetch(`/api/products/${id}`);
+
+        if (!res.ok) {
+          const errorData = await res.json();
+          setError(errorData.message || "Error fetching product");
+          notFound(); // Trigger 404 if product is not found
+          return;
+        }
+
+        const productData: Product = await res.json();
+        setProduct(productData);
+      } catch (err) {
+        setError("Error fetching product data");
+        notFound(); // Trigger 404 on fetch error
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchProduct();
+  }, [id]);
+
+  if (loading) {
+    return <div>Loading...</div>; // Show loading message while fetching
+  }
+
+  if (error) {
+    return <div>{error}</div>; // Display error if something went wrong
+  }
 
   if (!product) {
-    return <div>Loading...</div>;
+    return <div>Product not found</div>; // In case product is not available
   }
 
   return (
     <div className="container mx-auto p-4">
       <div className="flex flex-col lg:flex-row">
-        {/* Image with consistent size and aspect ratio */}
+        {/* Product Image */}
         <div className="lg:w-1/2 mb-6 lg:mb-0">
-          <div className="w-full h-96 bg-gray-200 rounded-lg overflow-hidden relative">
-            <img
-              src={product.imageUrl}
-              alt={product.name}
-              className="absolute inset-0 w-full h-full object-cover"
-            />
-          </div>
+          <img
+            src={product.imageUrl}
+            alt={product.name}
+            className="w-full h-96 object-cover rounded-lg shadow-lg"
+          />
         </div>
 
         {/* Product Details */}
@@ -40,20 +87,21 @@ const ProductDetailPage = ({ params }) => {
           <p className="text-xl text-blue-600 font-semibold mt-4">
             ${product.price.toFixed(2)}
           </p>
+
+          {/* Seller Info */}
           <p className="text-sm text-gray-500 mt-4">
-            Seller: <strong>{product.seller.name}</strong>
+            Seller: <strong>{product.seller?.name || "Unknown"}</strong>
           </p>
           <p className="text-sm text-gray-500 mt-1">
-            Rating: {product.seller.rating} ⭐
+            Rating: {product.seller?.rating || "No ratings"} ⭐
           </p>
           <p className="text-sm text-gray-500 mt-1">
-            Contact: {product.seller.contact}
+            Contact: {product.seller?.contact || "N/A"}
           </p>
 
-          {/* Add to Cart Button */}
           <button
             className="mt-6 px-6 py-3 bg-blue-500 text-white rounded hover:bg-blue-600 transition-colors"
-            onClick={() => addToCart(product)} // Adds the product to the cart
+            onClick={() => addToCart(product)}
           >
             Add to Cart
           </button>

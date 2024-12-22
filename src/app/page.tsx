@@ -1,23 +1,36 @@
 "use client";
 
-import { useState } from "react";
-import Link from "next/link"; // Import the Link component from next/link
-import products from "@/app/data/products.json"; // Assuming product data is here
+import { useState, useEffect } from "react";
+import Link from "next/link";
 import CategoryFilter from "@/app/components/CategoryFilter";
-import { useCart } from "@/app/CartContext";
+import { useCart } from "@/app/components/CartContext";
 
 export default function HomePage() {
   const [selectedCategory, setSelectedCategory] = useState("All");
+  const [products, setProducts] = useState([]);
   const { addToCart } = useCart();
 
-  // Filter products based on selected category
+  useEffect(() => {
+    async function fetchProducts() {
+      const res = await fetch("/api/products");
+      if (res.ok) {
+        const data = await res.json();
+        setProducts(data);
+      } else {
+        console.error("Failed to fetch products.");
+      }
+    }
+
+    fetchProducts();
+  }, []);
+
   const filteredProducts =
     selectedCategory === "All"
       ? products
       : products.filter((product) => product.category === selectedCategory);
 
   return (
-    <div>
+    <div className="container mx-auto p-6">
       {/* Category Filter */}
       <CategoryFilter
         onSelectCategory={setSelectedCategory}
@@ -25,34 +38,34 @@ export default function HomePage() {
       />
 
       {/* Product Grid */}
-      <div className="container mx-auto p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 mt-4">
         {filteredProducts.map((product) => (
           <div
-            key={product._id.$oid}
-            className="bg-white rounded-lg shadow-lg overflow-hidden flex flex-col group hover:shadow-2xl transition-shadow"
+            key={product._id}
+            className="bg-white rounded-lg shadow-md overflow-hidden flex flex-col group hover:shadow-lg transition-shadow"
           >
             {/* Link to individual product page */}
-            <Link href={`/product/${product._id.$oid}`}>
+            <Link href={`/product/${product._id}`}>
               {/* Image */}
-              <div className="flex-grow">
+              <div className="relative h-56">
                 <img
                   src={product.imageUrl}
                   alt={product.name}
-                  className="h-48 w-full object-cover group-hover:scale-105 transition-transform"
+                  className="absolute inset-0 w-full h-full object-cover rounded-t-lg group-hover:scale-105 transition-transform"
                 />
               </div>
 
               {/* Content */}
               <div className="p-4 flex flex-col">
-                <h2 className="text-lg font-bold text-gray-800 group-hover:text-blue-600 transition-colors">
+                <h2 className="text-lg font-semibold text-gray-800 group-hover:text-blue-600 transition-colors">
                   {product.name}
                 </h2>
-                <p className="text-sm text-gray-600 mb-2">
+                <p className="text-sm text-gray-600 mt-2 mb-4">
                   {product.description.length > 100
                     ? `${product.description.slice(0, 100)}...`
                     : product.description}
                 </p>
-                <p className="text-blue-600 font-semibold mb-2">
+                <p className="text-lg text-blue-600 font-semibold">
                   ${product.price.toFixed(2)}
                 </p>
               </div>
@@ -60,7 +73,7 @@ export default function HomePage() {
 
             {/* Add to Cart Button */}
             <button
-              className="mt-auto px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600"
+              className="mt-auto px-4 py-2 bg-blue-500 text-white rounded-b-lg hover:bg-blue-600 transition-colors"
               onClick={() => addToCart(product)}
             >
               Add to Cart
