@@ -1,5 +1,5 @@
 import { CartProvider } from "@/app/components/CartContext";
-import "./globals.css";
+import "./styles/globals.css";
 import Navbar from "@/app/components/Navbar";
 export default function RootLayout({
   children,
