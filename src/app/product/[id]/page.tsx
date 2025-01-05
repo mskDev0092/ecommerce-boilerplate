@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { notFound } from "next/navigation";
-import { useCart } from "@/app/components/CartContext";
+import { useCart } from "@/app/context/CartContext";
 
 interface Product {
   id: string;
@@ -17,13 +17,23 @@ interface Product {
   };
 }
 
-const ProductDetailPage = ({ params }: { params: { id: string } }) => {
+const ProductDetailPage = ({ params }: { params: Promise<{ id: string }> }) => {
   const [product, setProduct] = useState<Product | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string>("");
   const { addToCart } = useCart();
-  // Unwrap the `params` object directly, since it's already passed as part of the URL
-  const { id } = params;
+
+  // Unwrap the `params` object using React.use()
+  const [id, setId] = useState<string | null>(null);
+
+  useEffect(() => {
+    const fetchParams = async () => {
+      const resolvedParams = await params; // Unwrap the params Promise
+      setId(resolvedParams.id); // Set the id state
+    };
+
+    fetchParams();
+  }, [params]);
 
   useEffect(() => {
     const fetchProduct = async () => {
@@ -53,7 +63,9 @@ const ProductDetailPage = ({ params }: { params: { id: string } }) => {
       }
     };
 
-    fetchProduct();
+    if (id) {
+      fetchProduct();
+    }
   }, [id]);
 
   if (loading) {

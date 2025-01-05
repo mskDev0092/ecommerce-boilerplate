@@ -2,7 +2,7 @@
 
 import { FC } from "react";
 import Link from "next/link";
-import { useCart } from "@/app/components/CartContext";
+import { useCart } from "@/app/context/CartContext";
 import { Product } from "@/types"; // Assuming you have a Product type defined elsewhere
 
 interface ProductCardProps {

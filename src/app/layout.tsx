@@ -1,6 +1,8 @@
-import { CartProvider } from "@/app/components/CartContext";
-import "./styles/globals.css";
+import { CartProvider } from "@/app/context/CartContext";
+import AuthProvider from "@/app/context/AuthProvider";
 import Navbar from "@/app/components/Navbar";
+import "./styles/globals.css";
+
 export default function RootLayout({
   children,
 }: {
@@ -9,10 +11,12 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className="bg-gray-50">
-        <CartProvider>
-          <Navbar />
-          <main className="container mx-auto p-4">{children}</main>
-        </CartProvider>
+        <AuthProvider>
+          <CartProvider>
+            <Navbar />
+            <main className="container mx-auto p-4">{children}</main>
+          </CartProvider>
+        </AuthProvider>
       </body>
     </html>
   );

@@ -1,17 +1,26 @@
 "use client";
 
 import Link from "next/link";
-import { useCart } from "./CartContext";
+import { useCart } from "@/app/context/CartContext";
 import { useState } from "react";
+import { useSession, signOut, signIn } from "next-auth/react";
 
 export default function Navbar() {
+  const { data: session } = useSession();
   const { cartItems } = useCart();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
+  // Calculate cart item count
   const cartCount = cartItems.reduce((count, item) => count + item.quantity, 0);
 
+  // Toggle mobile menu state
+  const toggleMenu = () => {
+    setIsMobileMenuOpen(!isMobileMenuOpen);
+  };
+
+  // Close mobile menu when a link is clicked
   const handleMenuClick = () => {
-    setIsMobileMenuOpen(false); // Close the mobile menu when a link is clicked
+    setIsMobileMenuOpen(false);
   };
 
   return (
@@ -30,55 +39,41 @@ export default function Navbar() {
           >
             Home
           </Link>
-
-          <Link
-            href="/login"
-            className="text-lg font-medium hover:text-yellow-300 transition-colors"
-          >
-            Login
-          </Link>
-          <Link
-            href="/signup"
-            className="text-lg font-medium hover:text-yellow-300 transition-colors"
-          >
-            Signup
-          </Link>
-          <Link
-            href="/management"
-            className="text-lg font-medium hover:text-yellow-300 transition-colors"
-          >
-            Manage
-          </Link>
-
           <Link
             href="/cart"
             className="relative flex items-center text-lg font-medium hover:text-yellow-300 transition-colors"
           >
-            <img
-              src="/images/cart.png"
-              alt="cart"
-              className="h-6 w-6 mr-2" // Adjust the size of the cart icon
-            />
-
+            <img src="/images/cart.png" alt="Cart" className="h-6 w-6 mr-2" />
             {cartCount > 0 && (
               <span className="absolute -top-2 -right-2 bg-red-500 text-white text-xs px-2 py-1 rounded-full">
                 {cartCount}
               </span>
             )}
           </Link>
+          {session ? (
+            <button
+              onClick={() => signOut({ callbackUrl: "/sign-in" })}
+              className="text-lg font-medium hover:text-yellow-300 transition-colors"
+            >
+              Logout
+            </button>
+          ) : (
+            <Link
+              href="/sign-in"
+              className="text-lg font-medium hover:text-yellow-300 transition-colors"
+            >
+              Login
+            </Link>
+          )}
         </div>
+
         {/* Mobile Menu Button (Hamburger) */}
         <div className="md:hidden flex items-center space-x-4">
           <Link
             href="/cart"
             className="relative flex items-center text-lg font-medium hover:text-yellow-300 transition-colors"
           >
-            <img
-              src="/images/cart.png"
-              alt="cart"
-              className="h-6 w-6 mr-2" // Adjust the size of the cart icon
-            />
-
+            <img src="/images/cart.png" alt="Cart" className="h-6 w-6 mr-2" />
             {cartCount > 0 && (
               <span className="absolute -top-2 -right-2 bg-red-500 text-white text-xs px-2 py-1 rounded-full">
                 {cartCount}
@@ -86,15 +81,13 @@ export default function Navbar() {
             )}
           </Link>
           <button
-            className="text-white"
-            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+            onClick={toggleMenu}
+            className="text-white focus:outline-none"
           >
             <img
-              src={
-                isMobileMenuOpen ? "/images/close.png" : "/images/settings.png"
-              } // replace with your image path for the menu icon
-              alt={isMobileMenuOpen ? "Close" : "Menu"}
-              className="h-6 w-6" // Adjust the size as needed
+              src={isMobileMenuOpen ? "/images/close.png" : "/images/menu.png"}
+              alt={isMobileMenuOpen ? "Close Menu" : "Open Menu"}
+              className="h-6 w-6"
             />
           </button>
         </div>
@@ -117,20 +110,34 @@ export default function Navbar() {
           >
             Cart
           </Link>
-          <Link
-            href="/login"
-            className="block text-xl font-semibold hover:text-yellow-300 transition-colors"
-            onClick={handleMenuClick}
-          >
-            Login
-          </Link>
-          <Link
-            href="/signup"
-            className="block text-xl font-semibold hover:text-yellow-300 transition-colors"
-            onClick={handleMenuClick}
-          >
-            Signup
-          </Link>
+          {session ? (
+            <button
+              onClick={() => {
+                signOut({ callbackUrl: "/sign-in" });
+                handleMenuClick();
+              }}
+              className="block text-xl font-semibold hover:text-yellow-300 transition-colors"
+            >
+              Logout
+            </button>
+          ) : (
+            <>
+              <Link
+                href="/sign-in"
+                className="block text-xl font-semibold hover:text-yellow-300 transition-colors"
+                onClick={handleMenuClick}
+              >
+                Login
+              </Link>
+              <Link
+                href="/sign-up"
+                className="block text-xl font-semibold hover:text-yellow-300 transition-colors"
+                onClick={handleMenuClick}
+              >
+                Signup
+              </Link>
+            </>
+          )}
         </div>
       )}
     </nav>

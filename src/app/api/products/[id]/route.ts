@@ -4,13 +4,14 @@ import { ObjectId } from "mongodb"; // MongoDB ObjectId for querying
 
 export async function GET(
   req: Request,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> } // Update the type of params to be a Promise
 ) {
-  const { id } = params; // Extract product ID from params
+  const resolvedParams = await params; // Unwrap the params Promise
+  const { id } = resolvedParams; // Extract product ID from unwrapped params
 
   try {
     const client = await clientPromise; // Connect to MongoDB
-    const db = client.db();
+    const db = client.db("products_db");
     const collection = db.collection("products"); // Your MongoDB collection
 
     // Ensure that the id is a valid ObjectId for MongoDB
