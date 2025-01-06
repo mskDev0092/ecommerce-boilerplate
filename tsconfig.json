@@ -28,6 +28,7 @@
     "**/*.tsx",
     ".next/types/**/*.ts",
     "src/app/product/[id]/page.jsx",
+    "src/app/api/auth/[...nextAuth]",
     "src/app/api/auth/[...nextAuth]"
   ],
   "exclude": ["node_modules"]

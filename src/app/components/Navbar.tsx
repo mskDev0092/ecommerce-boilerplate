@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useCart } from "@/app/context/CartContext";
 import { useState } from "react";
-import { useSession, signOut, signIn } from "next-auth/react";
+import { useSession, signOut } from "next-auth/react";
+import Image from "next/image";
 
 export default function Navbar() {
   const { data: session } = useSession();
@@ -43,7 +44,7 @@ export default function Navbar() {
             href="/cart"
             className="relative flex items-center text-lg font-medium hover:text-yellow-300 transition-colors"
           >
-            <img src="/images/cart.png" alt="Cart" className="h-6 w-6 mr-2" />
+            <Image src="/images/cart.png" alt="Cart" width={24} height={24} />
             {cartCount > 0 && (
               <span className="absolute -top-2 -right-2 bg-red-500 text-white text-xs px-2 py-1 rounded-full">
                 {cartCount}
@@ -51,12 +52,22 @@ export default function Navbar() {
             )}
           </Link>
           {session ? (
-            <button
-              onClick={() => signOut({ callbackUrl: "/sign-in" })}
-              className="text-lg font-medium hover:text-yellow-300 transition-colors"
-            >
-              Logout
-            </button>
+            <>
+              <div className="flex items-center space-x-4">
+                {/* Circle logo with user's initial */}
+                <div className="flex items-center justify-center bg-yellow-500 text-black rounded-full h-8 w-8 text-sm font-bold">
+                  {session.user?.name?.charAt(0).toUpperCase() ||
+                    session.user?.email?.charAt(0).toUpperCase()}
+                </div>
+                {/* Logout Button */}
+                <button
+                  onClick={() => signOut({ callbackUrl: "/sign-in" })}
+                  className="text-lg font-medium hover:text-yellow-300 transition-colors"
+                >
+                  Logout
+                </button>
+              </div>
+            </>
           ) : (
             <Link
               href="/sign-in"
@@ -73,7 +84,7 @@ export default function Navbar() {
             href="/cart"
             className="relative flex items-center text-lg font-medium hover:text-yellow-300 transition-colors"
           >
-            <img src="/images/cart.png" alt="Cart" className="h-6 w-6 mr-2" />
+            <Image src="/images/cart.png" alt="Cart" width={24} height={24} />
             {cartCount > 0 && (
               <span className="absolute -top-2 -right-2 bg-red-500 text-white text-xs px-2 py-1 rounded-full">
                 {cartCount}
@@ -84,10 +95,13 @@ export default function Navbar() {
             onClick={toggleMenu}
             className="text-white focus:outline-none"
           >
-            <img
-              src={isMobileMenuOpen ? "/images/close.png" : "/images/menu.png"}
+            <Image
+              src={
+                isMobileMenuOpen ? "/images/close.png" : "/images/settings.png"
+              }
               alt={isMobileMenuOpen ? "Close Menu" : "Open Menu"}
-              className="h-6 w-6"
+              width={24}
+              height={24}
             />
           </button>
         </div>
@@ -111,15 +125,24 @@ export default function Navbar() {
             Cart
           </Link>
           {session ? (
-            <button
-              onClick={() => {
-                signOut({ callbackUrl: "/sign-in" });
-                handleMenuClick();
-              }}
-              className="block text-xl font-semibold hover:text-yellow-300 transition-colors"
-            >
-              Logout
-            </button>
+            <>
+              <div className="flex items-center space-x-4">
+                {/* Circle logo with user's initial */}
+                <div className="flex items-center justify-center bg-yellow-500 text-black rounded-full h-8 w-8 text-sm font-bold">
+                  {session.user?.name?.charAt(0).toUpperCase() ||
+                    session.user?.email?.charAt(0).toUpperCase()}
+                </div>
+                <button
+                  onClick={() => {
+                    signOut({ callbackUrl: "/sign-in" });
+                    handleMenuClick();
+                  }}
+                  className="block text-xl font-semibold hover:text-yellow-300 transition-colors"
+                >
+                  Logout
+                </button>
+              </div>
+            </>
           ) : (
             <>
               <Link

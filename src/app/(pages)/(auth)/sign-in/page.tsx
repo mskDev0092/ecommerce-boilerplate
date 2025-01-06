@@ -11,7 +11,6 @@ const SignIn = () => {
   const [loading, setLoading] = useState(false);
   const router = useRouter();
 
-  // Handle form submission
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
@@ -20,17 +19,16 @@ const SignIn = () => {
       const result = await signIn("credentials", {
         email,
         password,
-        redirect: false, // Don't automatically redirect
+        redirect: false,
       });
 
       if (result?.error) {
         throw new Error(result.error);
       }
 
-      toast.success("Signed in successfully! Redirecting...");
-      // Redirect to dashboard or homepage
+      toast.success("Signed in successfully!");
       router.push("/dashboard");
-    } catch (error) {
+    } catch (error: any) {
       toast.error(error.message || "Something went wrong!");
     } finally {
       setLoading(false);
@@ -86,15 +84,6 @@ const SignIn = () => {
             {loading ? "Signing in..." : "Sign In"}
           </button>
         </form>
-
-        <div className="mt-4 text-center">
-          <p className="text-sm text-gray-600">
-            Don't have an account?{" "}
-            <a href="/sign-up" className="text-blue-600 hover:underline">
-              Sign Up
-            </a>
-          </p>
-        </div>
       </div>
     </div>
   );

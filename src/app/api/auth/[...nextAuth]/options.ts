@@ -1,7 +1,7 @@
 import NextAuth, { NextAuthOptions } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
-import dbConnect from "../../lib/mongodb";
-import UserModel from "../../models/User";
+import dbConnect from "../../../lib/mongodb";
+import UserModel from "../../../models/User";
 import bcrypt from "bcryptjs";
 
 export const authOptions: NextAuthOptions = {

@@ -11,9 +11,10 @@ export async function middleware(request: NextRequest) {
   // Redirect authenticated users from auth pages to the dashboard
   if (
     token &&
-    ["/sign-in", "/sign-up", "/", "/verify"].some((path) =>
-      url.pathname.startsWith(path)
-    )
+    (url.pathname.startsWith("/") ||
+      url.pathname.startsWith("/sign-in") ||
+      url.pathname.startsWith("/sign-up") ||
+      url.pathname.startsWith("/verify"))
   ) {
     return NextResponse.redirect(new URL("/dashboard", request.url));
   }
@@ -21,6 +22,11 @@ export async function middleware(request: NextRequest) {
   // Redirect unauthenticated users trying to access protected routes
   if (!token && url.pathname.startsWith("/dashboard")) {
     return NextResponse.redirect(new URL("/sign-in", request.url));
+  }
+
+  // Allow `/` to be accessible to all users (adjust if this is not desired)
+  if (!token && url.pathname === "/") {
+    return NextResponse.next();
   }
 
   // Continue request processing
