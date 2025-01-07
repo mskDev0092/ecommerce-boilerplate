@@ -1,13 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useCart } from "@/app/context/CartContext";
+import { useCart } from "../context/CartContext";
 import { useState } from "react";
-import { useSession, signOut } from "next-auth/react";
+
 import Image from "next/image";
 
 export default function Navbar() {
-  const { data: session } = useSession();
   const { cartItems } = useCart();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
@@ -51,31 +50,16 @@ export default function Navbar() {
               </span>
             )}
           </Link>
-          {session ? (
-            <>
-              <div className="flex items-center space-x-4">
-                {/* Circle logo with user's initial */}
-                <div className="flex items-center justify-center bg-yellow-500 text-black rounded-full h-8 w-8 text-sm font-bold">
-                  {session.user?.name?.charAt(0).toUpperCase() ||
-                    session.user?.email?.charAt(0).toUpperCase()}
-                </div>
-                {/* Logout Button */}
-                <button
-                  onClick={() => signOut({ callbackUrl: "/sign-in" })}
-                  className="text-lg font-medium hover:text-yellow-300 transition-colors"
-                >
-                  Logout
-                </button>
-              </div>
-            </>
-          ) : (
+          
+           
+        
             <Link
               href="/sign-in"
               className="text-lg font-medium hover:text-yellow-300 transition-colors"
             >
               Login
             </Link>
-          )}
+         
         </div>
 
         {/* Mobile Menu Button (Hamburger) */}
@@ -124,17 +108,15 @@ export default function Navbar() {
           >
             Cart
           </Link>
-          {session ? (
+         
             <>
               <div className="flex items-center space-x-4">
                 {/* Circle logo with user's initial */}
                 <div className="flex items-center justify-center bg-yellow-500 text-black rounded-full h-8 w-8 text-sm font-bold">
-                  {session.user?.name?.charAt(0).toUpperCase() ||
-                    session.user?.email?.charAt(0).toUpperCase()}
+                 
                 </div>
                 <button
                   onClick={() => {
-                    signOut({ callbackUrl: "/sign-in" });
                     handleMenuClick();
                   }}
                   className="block text-xl font-semibold hover:text-yellow-300 transition-colors"
@@ -143,7 +125,7 @@ export default function Navbar() {
                 </button>
               </div>
             </>
-          ) : (
+          
             <>
               <Link
                 href="/sign-in"

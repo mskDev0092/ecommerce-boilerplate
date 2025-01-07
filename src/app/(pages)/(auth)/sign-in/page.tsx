@@ -84,6 +84,14 @@ const SignIn = () => {
             {loading ? "Signing in..." : "Sign In"}
           </button>
         </form>
+        <div className="mt-4 text-center">
+          <p className="text-sm text-gray-600">
+            Dont have an account?{" "}
+            <a href="/sign-up" className="text-blue-600 hover:underline">
+              Sign Up
+            </a>
+          </p>
+        </div>
       </div>
     </div>
   );

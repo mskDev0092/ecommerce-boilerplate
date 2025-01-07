@@ -1,7 +1,7 @@
 import { MongoClient } from "mongodb";
 
 const client = new MongoClient(
-  process.env.MONGODB_URI || "mongodb://0.0.0.0:27017"
+  process.env.MONGODB_URI || "mongodb://0.0.0.0:27017/products_db"
 );
 
 let clientPromise: Promise<MongoClient>;

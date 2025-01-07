@@ -2,9 +2,9 @@
 
 import { FC } from "react";
 import Link from "next/link";
-import { useCart } from "@/app/context/CartContext";
+import { useCart } from "../context/CartContext";
 import { Product } from "@/types"; // Assuming you have a Product type defined elsewhere
-
+import Image from "next/image";
 interface ProductCardProps {
   product: Product;
 }
@@ -22,9 +22,11 @@ const ProductCard: FC<ProductCardProps> = ({ product }) => {
       <Link href={`/product/${product._id}`}>
         {/* Image */}
         <div className="relative h-56">
-          <img
+          <Image
             src={product.imageUrl}
             alt={product.name}
+            width={50}
+            height={50}
             className="absolute inset-0 w-full h-full object-cover rounded-t-lg group-hover:scale-105 transition-transform"
           />
         </div>

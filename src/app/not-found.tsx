@@ -1,14 +1,16 @@
 "use client";
 
 import Link from "next/link";
-
+import Image from "next/image";
 export default function NotFound() {
   return (
     <div className="flex flex-col items-center justify-center min-h-screen bg-gray-100 text-center px-4 sm:px-6 lg:px-8">
       {/* Illustration */}
-      <img
+      <Image
         src="/images/not-found.gif"
         alt="Not Found Illustration"
+        width={500}
+        height={500}
         className="w-full max-w-xs sm:max-w-md lg:max-w-lg mb-8"
       />
 

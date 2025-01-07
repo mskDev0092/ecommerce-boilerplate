@@ -2,8 +2,8 @@
 
 import React, { useEffect, useState } from "react";
 import { notFound } from "next/navigation";
-import { useCart } from "@/app/context/CartContext";
-
+import { useCart } from "../../../context/CartContext";
+import Image from "next/image";
 interface Product {
   id: string;
   name: string;
@@ -84,10 +84,12 @@ const ProductDetailPage = ({ params }: { params: Promise<{ id: string }> }) => {
     <div className="container mx-auto p-4">
       <div className="flex flex-col lg:flex-row">
         {/* Product Image */}
-        <div className="lg:w-1/2 mb-6 lg:mb-0">
-          <img
+        <div className="lg:w-1/2 mb-6 lg:mb-0 ">
+          <Image
             src={product.imageUrl}
             alt={product.name}
+            width={2500}
+            height={2500}
             className="w-full h-96 object-cover rounded-lg shadow-lg"
           />
         </div>

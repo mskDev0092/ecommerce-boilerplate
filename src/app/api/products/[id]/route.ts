@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import clientPromise from "../../../lib/mongodb"; // MongoDB client connection setup
+import clientPromise from "../../../../lib/mongodb"; // MongoDB client connection setup
 import { ObjectId } from "mongodb"; // MongoDB ObjectId for querying
 
 export async function GET(
