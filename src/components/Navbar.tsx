@@ -2,16 +2,33 @@
 
 import Link from "next/link";
 import { useCart } from "../context/CartContext";
-import { useState } from "react";
-
+import { useState, useEffect } from "react";
 import Image from "next/image";
 
 export default function Navbar() {
   const { cartItems } = useCart();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [user, setUser] = useState(null);
 
   // Calculate cart item count
   const cartCount = cartItems.reduce((count, item) => count + item.quantity, 0);
+
+  // Fetch the user profile
+  useEffect(() => {
+    const fetchUserProfile = async () => {
+      try {
+        const response = await fetch("/api/auth/me");
+        if (response.ok) {
+          const userData = await response.json();
+          setUser(userData);
+        }
+      } catch (error) {
+        console.error("Failed to fetch user profile:", error);
+      }
+    };
+
+    fetchUserProfile();
+  }, []);
 
   // Toggle mobile menu state
   const toggleMenu = () => {
@@ -50,19 +67,35 @@ export default function Navbar() {
               </span>
             )}
           </Link>
-          
-           
-        
+          {user ? (
+            <>
+              <Link
+                href="/profile"
+                className="flex items-center space-x-2 hover:text-yellow-300 transition-colors"
+              >
+                <div className="flex items-center justify-center bg-yellow-500 text-black rounded-full h-8 w-8 text-sm font-bold">
+                  {user.name.charAt(0)}
+                </div>
+                <span>{user.name}</span>
+              </Link>
+              <Link
+                href="/api/auth/logout"
+                className="text-lg font-medium hover:text-yellow-300 transition-colors"
+              >
+                Logout
+              </Link>
+            </>
+          ) : (
             <Link
-              href="/sign-in"
+              href="/api/auth/login"
               className="text-lg font-medium hover:text-yellow-300 transition-colors"
             >
               Login
             </Link>
-         
+          )}
         </div>
 
-        {/* Mobile Menu Button (Hamburger) */}
+        {/* Mobile Menu Button */}
         <div className="md:hidden flex items-center space-x-4">
           <Link
             href="/cart"
@@ -108,40 +141,30 @@ export default function Navbar() {
           >
             Cart
           </Link>
-         
+          {user ? (
             <>
               <div className="flex items-center space-x-4">
-                {/* Circle logo with user's initial */}
                 <div className="flex items-center justify-center bg-yellow-500 text-black rounded-full h-8 w-8 text-sm font-bold">
-                 
+                  {user.name.charAt(0)}
                 </div>
-                <button
-                  onClick={() => {
-                    handleMenuClick();
-                  }}
-                  className="block text-xl font-semibold hover:text-yellow-300 transition-colors"
-                >
-                  Logout
-                </button>
+                <span>{user.name}</span>
               </div>
-            </>
-          
-            <>
               <Link
-                href="/sign-in"
+                href="/api/auth/logout"
                 className="block text-xl font-semibold hover:text-yellow-300 transition-colors"
                 onClick={handleMenuClick}
               >
-                Login
-              </Link>
-              <Link
-                href="/sign-up"
-                className="block text-xl font-semibold hover:text-yellow-300 transition-colors"
-                onClick={handleMenuClick}
-              >
-                Signup
+                Logout
               </Link>
             </>
+          ) : (
+            <Link
+              href="/api/auth/login"
+              className="block text-xl font-semibold hover:text-yellow-300 transition-colors"
+              onClick={handleMenuClick}
+            >
+              Login
+            </Link>
           )}
         </div>
       )}

@@ -1,7 +1,7 @@
 // Import the CartProvider from the CartContext file in the context directory.
 // This is used to provide a shared cart state across the application.
 import { CartProvider } from "@/context/CartContext";
-
+import { UserProvider } from "@auth0/nextjs-auth0/client";
 // Import the Navbar component, which is used to display the navigation bar.
 import Navbar from "@/components/Navbar";
 
@@ -26,7 +26,10 @@ export default function RootLayout({
           {/* Include the Navbar at the top of the page. */}
           <Navbar />
           {/* Render the "children" prop inside a main element, with some styling for padding and centered content. */}
-          <main className="container mx-auto p-4">{children}</main>
+
+          <UserProvider>
+            <main className="container mx-auto p-4">{children}</main>
+          </UserProvider>
         </CartProvider>
       </body>
     </html>

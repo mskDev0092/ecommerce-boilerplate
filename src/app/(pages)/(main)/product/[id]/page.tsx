@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { notFound } from "next/navigation";
-import { useCart } from "../../../context/CartContext";
+import { useCart } from "../../../../../context/CartContext";
 import Image from "next/image";
 interface Product {
   id: string;
