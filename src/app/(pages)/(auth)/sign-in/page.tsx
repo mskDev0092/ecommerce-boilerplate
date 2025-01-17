@@ -1,100 +1,87 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
-import { signIn } from "next-auth/react";
-import { toast } from "react-toastify";
+import { useMutation } from "@apollo/client";
+import { LOGIN } from "../../../../app/graphql/mutations/user.mutation";
+import client from "../../../../lib/apolloClient";
+import Link from "next/link";
 
-const SignIn = () => {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [loading, setLoading] = useState(false);
-  const router = useRouter();
+interface LoginFormData {
+  email: string;
+  password: string;
+}
+
+const LoginPage: React.FC = () => {
+  const [formData, setFormData] = useState<LoginFormData>({
+    email: "",
+    password: "",
+  });
+
+  const [login, { data, loading, error }] = useMutation(LOGIN, {
+    client,
+  });
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { name, value } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setLoading(true);
-
     try {
-      const result = await signIn("credentials", {
-        email,
-        password,
-        redirect: false,
-      });
-
-      if (result?.error) {
-        throw new Error(result.error);
-      }
-
-      toast.success("Signed in successfully!");
-      router.push("/dashboard");
-    } catch (error: any) {
-      toast.error(error.message || "Something went wrong!");
-    } finally {
-      setLoading(false);
+      const response = await login({ variables: { input: formData } });
+      console.log("Logged in user:", response.data.login);
+    } catch (err) {
+      console.error("Error during login:", err);
     }
   };
 
   return (
-    <div className="flex justify-center items-center min-h-screen bg-gray-100">
-      <div className="bg-white p-8 rounded shadow-md w-full max-w-sm">
-        <h2 className="text-2xl font-bold text-center mb-6">Sign In</h2>
-        <form onSubmit={handleSubmit}>
-          <div className="mb-4">
-            <label
-              htmlFor="email"
-              className="block text-sm font-medium text-gray-600"
-            >
-              Email
-            </label>
-            <input
-              type="email"
-              id="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-              className="w-full p-2 border border-gray-300 rounded mt-2"
-              placeholder="Email"
-            />
-          </div>
-
-          <div className="mb-4">
-            <label
-              htmlFor="password"
-              className="block text-sm font-medium text-gray-600"
-            >
-              Password
-            </label>
-            <input
-              type="password"
-              id="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-              className="w-full p-2 border border-gray-300 rounded mt-2"
-              placeholder="Password"
-            />
-          </div>
-
+    <div className="flex flex-col items-center justify-center min-h-screen bg-gray-50">
+      <div className="w-full max-w-md p-6 bg-white rounded-lg shadow-md">
+        <h1 className="text-2xl font-semibold text-center mb-6">Log In</h1>
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <input
+            type="email"
+            name="email"
+            placeholder="Email"
+            value={formData.email}
+            onChange={handleChange}
+            required
+            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+          />
+          <input
+            type="password"
+            name="password"
+            placeholder="Password"
+            value={formData.password}
+            onChange={handleChange}
+            required
+            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+          />
           <button
             type="submit"
-            className="w-full bg-blue-600 text-white py-2 rounded mt-4 disabled:opacity-50"
             disabled={loading}
+            className="w-full py-2 text-white bg-blue-500 rounded-lg hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-50"
           >
-            {loading ? "Signing in..." : "Sign In"}
+            {loading ? "Logging In..." : "Log In"}
           </button>
         </form>
-        <div className="mt-4 text-center">
-          <p className="text-sm text-gray-600">
-            Dont have an account?{" "}
-            <a href="/sign-up" className="text-blue-600 hover:underline">
-              Sign Up
-            </a>
+        {error && <p className="mt-4 text-sm text-red-500">{error.message}</p>}
+        {data && (
+          <p className="mt-4 text-sm text-green-500">
+            Welcome back, {data.login.name}!
           </p>
-        </div>
+        )}
+        <p className="mt-6 text-center text-gray-600">
+          Don’t have an account?{" "}
+          <Link href="/sign-up" className="text-blue-500 hover:underline">
+            Sign up here
+          </Link>
+        </p>
       </div>
     </div>
   );
 };
 
-export default SignIn;
+export default LoginPage;
