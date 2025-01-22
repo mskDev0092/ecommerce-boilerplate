@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useMutation } from "@apollo/client";
 import { SIGN_UP } from "../../../../app/graphql/mutations/user.mutation";
-import client from "../../../../lib/apolloClient";
+import client from "../../../../lib/apolloAuthClient";
 import Link from "next/link";
 
 interface FormData {
