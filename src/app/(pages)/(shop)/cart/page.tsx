@@ -1,7 +1,7 @@
 "use client";
 
 import { useCart } from "@/context/CartContext";
-
+import Image from "next/image";
 export default function CartPage() {
   const { cartItems, decrementItemQuantity, clearCart } = useCart();
 
@@ -26,13 +26,15 @@ export default function CartPage() {
           <ul className="space-y-6">
             {cartItems.map((item) => (
               <li
-                key={item._id} // Assuming '_id' is the MongoDB ObjectID or product ID
+                key={item.id} // Assuming 'id' is the MongoDB ObjectID or product ID
                 className="flex items-center justify-between bg-white p-4 rounded-lg shadow-lg"
               >
                 {/* Product Image */}
-                <img
+                <Image
                   src={item.imageUrl}
                   alt={item.name}
+                  width={500}
+                  height={500}
                   className="h-20 w-20 object-cover rounded-lg"
                 />
 
@@ -49,7 +51,7 @@ export default function CartPage() {
                     <span className="text-sm">Quantity: {item.quantity}</span>
                     <button
                       className="text-red-500 hover:text-red-700"
-                      onClick={() => decrementItemQuantity(item._id)} // Adjusted to work with MongoDB's _id
+                      onClick={() => decrementItemQuantity(item.id)} // Adjusted to work with MongoDB's id
                     >
                       Remove
                     </button>

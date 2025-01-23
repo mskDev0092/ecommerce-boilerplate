@@ -3,35 +3,33 @@
 import { FC } from "react";
 import Link from "next/link";
 import { useCart } from "../context/CartContext";
-import { Product } from "@/types"; // Assuming you have a Product type defined elsewhere
+import { Product } from "@/types";
 import Image from "next/image";
+import React from "react";
 interface ProductCardProps {
   product: Product;
 }
 
 const ProductCard: FC<ProductCardProps> = ({ product }) => {
-  const { addToCart } = useCart(); // Using the cart context
+  const { addToCart } = useCart();
 
   const handleAddToCart = () => {
-    addToCart(product); // Add product to cart
+    addToCart(product);
   };
 
   return (
     <div className="bg-white rounded-lg shadow-md overflow-hidden flex flex-col group hover:shadow-lg transition-shadow">
-      {/* Link to individual product page */}
-      <Link href={`/product/${product._id}`}>
-        {/* Image */}
-        <div className="relative h-56">
+      {/* Link to product details */}
+      <Link href={`/details/${product.id}`}>
+        <div className="relative h-56 cursor-pointer">
           <Image
             src={product.imageUrl}
             alt={product.name}
-            width={50}
-            height={50}
+            width={500}
+            height={500}
             className="absolute inset-0 w-full h-full object-cover rounded-t-lg group-hover:scale-105 transition-transform"
           />
         </div>
-
-        {/* Content */}
         <div className="p-4 flex flex-col">
           <h2 className="text-lg font-semibold text-gray-800 group-hover:text-blue-600 transition-colors">
             {product.name}
@@ -58,4 +56,4 @@ const ProductCard: FC<ProductCardProps> = ({ product }) => {
   );
 };
 
-export default ProductCard;
+export default React.memo(ProductCard);

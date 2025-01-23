@@ -6,6 +6,9 @@ const nextConfig: NextConfig = {
     domains: ["0.0.0.0"],
     unoptimized: true,
   },
+
+  reactStrictMode: true,
+  swcMinify: true, // Optional, but recommended for performance
 };
 
 export default nextConfig;

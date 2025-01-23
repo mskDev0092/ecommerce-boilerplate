@@ -18,10 +18,10 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   // Add to Cart
   const addToCart = (product: any) => {
     setCartItems((prevItems) => {
-      const existingItem = prevItems.find((item) => item._id === product._id);
+      const existingItem = prevItems.find((item) => item.id === product.id);
       if (existingItem) {
         return prevItems.map((item) =>
-          item._id === product._id
+          item.id === product.id
             ? { ...item, quantity: item.quantity + 1 }
             : item
         );
@@ -35,7 +35,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     setCartItems((prevItems) =>
       prevItems
         .map((item) =>
-          item._id === productId
+          item.id === productId
             ? { ...item, quantity: item.quantity - 1 }
             : item
         )

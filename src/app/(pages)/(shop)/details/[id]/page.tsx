@@ -1,8 +1,11 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
-import { notFound } from "next/navigation";
+import { FC } from "react";
+import { notFound } from "next/navigation"; // For handling 404
 import { useCart } from "../../../../../context/CartContext";
+import { useQuery } from "@apollo/client";
+import { GetCatalogById } from "../../../../graphql/queries/catalog.query"; // Adjust the import path accordingly
+import { useParams } from "next/navigation"; // Import for dynamic routing
 import Image from "next/image";
 interface Product {
   id: string;
@@ -17,64 +20,31 @@ interface Product {
   };
 }
 
-const ProductDetailPage = ({ params }: { params: Promise<{ id: string }> }) => {
-  const [product, setProduct] = useState<Product | null>(null);
-  const [loading, setLoading] = useState<boolean>(true);
-  const [error, setError] = useState<string>("");
+const ProductDetailPage: FC = () => {
+  const { id } = useParams(); // Use next/navigation's useParams() for dynamic routing
+
   const { addToCart } = useCart();
 
-  // Unwrap the `params` object using React.use()
-  const [id, setId] = useState<string | null>(null);
+  // Use Apollo Client to fetch the product by ID
+  const { loading, error, data } = useQuery(GetCatalogById, {
+    variables: { id },
+    skip: !id, // Skip the query if id is not available
+  });
 
-  useEffect(() => {
-    const fetchParams = async () => {
-      const resolvedParams = await params; // Unwrap the params Promise
-      setId(resolvedParams.id); // Set the id state
-    };
-
-    fetchParams();
-  }, [params]);
-
-  useEffect(() => {
-    const fetchProduct = async () => {
-      if (!id) {
-        setError("Invalid product ID");
-        setLoading(false);
-        return;
-      }
-
-      try {
-        const res = await fetch(`/api/products/${id}`);
-
-        if (!res.ok) {
-          const errorData = await res.json();
-          setError(errorData.message || "Error fetching product");
-          notFound(); // Trigger 404 if product is not found
-          return;
-        }
-
-        const productData: Product = await res.json();
-        setProduct(productData);
-      } catch (err) {
-        setError("Error fetching product data");
-        notFound(); // Trigger 404 on fetch error
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    if (id) {
-      fetchProduct();
-    }
-  }, [id]);
-
+  // Handle loading state
   if (loading) {
     return <div>Loading...</div>; // Show loading message while fetching
   }
 
+  // Handle error state
   if (error) {
-    return <div>{error}</div>; // Display error if something went wrong
+    console.error("Error fetching product:", error);
+    notFound(); // Trigger 404 if there's an error
+    return null; // Return null as notFound will handle the navigation
   }
+
+  // Check if product data is available
+  const product: Product | undefined = data?.getCatalogById;
 
   if (!product) {
     return <div>Product not found</div>; // In case product is not available
@@ -88,8 +58,8 @@ const ProductDetailPage = ({ params }: { params: Promise<{ id: string }> }) => {
           <Image
             src={product.imageUrl}
             alt={product.name}
-            width={2500}
-            height={2500}
+            width={500}
+            height={500}
             className="w-full h-96 object-cover rounded-lg shadow-lg"
           />
         </div>

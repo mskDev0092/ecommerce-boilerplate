@@ -1,25 +1,25 @@
 {
   "compilerOptions": {
-    "target": "ES2017",
-    "lib": ["dom", "dom.iterable", "esnext"],
-    "allowJs": true,
-    "skipLibCheck": true,
-    "strict": true,
-    "noEmit": true,
-    "esModuleInterop": true,
-    "module": "esnext",
-    "moduleResolution": "bundler",
-    "resolveJsonModule": true,
-    "isolatedModules": true,
-    "jsx": "preserve",
-    "incremental": true,
+    "target": "ES2020", // Update to ES2020 or higher
+    "lib": ["dom", "dom.iterable", "esnext"], // Keep the libraries you need
+    "allowJs": true, // Allow JavaScript files
+    "skipLibCheck": true, // Skip library checks
+    "strict": true, // Enable strict mode
+    "noEmit": true, // Disable emitting files
+    "esModuleInterop": true, // Enable ES module interop
+    "module": "ESNext", // Use ESNext module system
+    "moduleResolution": "node", // Resolve modules like Node.js
+    "resolveJsonModule": true, // Enable importing JSON modules
+    "isolatedModules": true, // Ensure isolated modules
+    "jsx": "react-jsx", // Set JSX transformation for React 17+
+    "incremental": true, // Enable incremental compilation
     "plugins": [
       {
         "name": "next"
       }
     ],
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./src/*"] // Adjust paths for your project structure
     }
   },
   "include": [
@@ -27,9 +27,7 @@
     "**/*.ts",
     "**/*.tsx",
     ".next/types/**/*.ts",
-    "src/app/(pages)/(shop)/product/[id]/page.jsx",
-    "src/app/api/auth/[...nextAuth]",
-    "src/app/api/auth/[...nextAuth]"
+    "src/app/(pages)/(shop)/details/[id]/page.jsx" // Include specific paths if needed
   ],
-  "exclude": ["node_modules"]
+  "exclude": ["node_modules"] // Exclude node_modules from being compiled
 }
