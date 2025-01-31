@@ -28,7 +28,7 @@ export default function Navbar() {
       <div className="container mx-auto flex items-center justify-between px-6 py-4">
         {/* Logo */}
         <Link href="/" className="text-3xl font-extrabold text-white">
-          E-Shop
+          EShop
         </Link>
 
         {/* Desktop Navigation */}

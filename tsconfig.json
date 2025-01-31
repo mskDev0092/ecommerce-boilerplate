@@ -1,7 +1,11 @@
 {
   "compilerOptions": {
     "target": "ES2020", // Update to ES2020 or higher
-    "lib": ["dom", "dom.iterable", "esnext"], // Keep the libraries you need
+    "lib": [
+      "dom",
+      "dom.iterable",
+      "esnext"
+    ], // Keep the libraries you need
     "allowJs": true, // Allow JavaScript files
     "skipLibCheck": true, // Skip library checks
     "strict": true, // Enable strict mode
@@ -11,7 +15,7 @@
     "moduleResolution": "node", // Resolve modules like Node.js
     "resolveJsonModule": true, // Enable importing JSON modules
     "isolatedModules": true, // Ensure isolated modules
-    "jsx": "react-jsx", // Set JSX transformation for React 17+
+    "jsx": "preserve", // Set JSX transformation for React 17+
     "incremental": true, // Enable incremental compilation
     "plugins": [
       {
@@ -19,7 +23,9 @@
       }
     ],
     "paths": {
-      "@/*": ["./src/*"] // Adjust paths for your project structure
+      "@/*": [
+        "./src/*"
+      ] // Adjust paths for your project structure
     }
   },
   "include": [
@@ -29,5 +35,7 @@
     ".next/types/**/*.ts",
     "src/app/(pages)/(shop)/details/[id]/page.jsx" // Include specific paths if needed
   ],
-  "exclude": ["node_modules"] // Exclude node_modules from being compiled
+  "exclude": [
+    "node_modules"
+  ] // Exclude node_modules from being compiled
 }

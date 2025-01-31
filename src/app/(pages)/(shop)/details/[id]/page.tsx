@@ -51,7 +51,7 @@ const ProductDetailPage: FC = () => {
   }
 
   return (
-    <div className="container mx-auto p-4">
+    <div className="container mx-auto p-4 ">
       <div className="flex flex-col lg:flex-row">
         {/* Product Image */}
         <div className="lg:w-1/2 mb-6 lg:mb-0 ">
@@ -59,7 +59,7 @@ const ProductDetailPage: FC = () => {
             src={product.imageUrl}
             alt={product.name}
             width={500}
-            height={500}
+            height={800}
             className="w-full h-96 object-cover rounded-lg shadow-lg"
           />
         </div>

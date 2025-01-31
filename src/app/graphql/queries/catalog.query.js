@@ -10,12 +10,6 @@ export const GetCatalog = gql`
       price
       category
       imageUrl
-      seller {
-        name
-        rating
-        contact
-      }
-      updatedAt
     }
   }
 `;

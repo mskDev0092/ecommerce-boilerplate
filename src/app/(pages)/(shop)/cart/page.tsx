@@ -2,8 +2,11 @@
 
 import { useCart } from "@/context/CartContext";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
+
 export default function CartPage() {
   const { cartItems, decrementItemQuantity, clearCart } = useCart();
+  const router = useRouter();
 
   // Calculate total price for cart items
   const totalPrice = cartItems.reduce(
@@ -11,67 +14,85 @@ export default function CartPage() {
     0
   );
 
+  // Handle checkout button click
+  const handleCheckout = () => {
+    router.push("/checkout");
+  };
+
   return (
-    <div className="container mx-auto p-6">
-      <h1 className="text-4xl font-bold text-center text-gray-900 mb-6">
-        Your Cart
+    <div className="container mx-auto p-8 max-w-5xl">
+      <h1 className="text-3xl font-semibold text-center text-gray-900 mb-8">
+        Your Shopping Cart
       </h1>
 
       {cartItems.length === 0 ? (
-        <p className="text-lg text-center text-gray-600">
-          Your cart is empty. Start shopping now!
+        <p className="text-lg text-center text-gray-500">
+          Your cart is empty. Browse our products and start shopping!
         </p>
       ) : (
         <>
           <ul className="space-y-6">
             {cartItems.map((item) => (
               <li
-                key={item.id} // Assuming 'id' is the MongoDB ObjectID or product ID
-                className="flex items-center justify-between bg-white p-4 rounded-lg shadow-lg"
+                key={item.id}
+                className="flex items-center justify-between bg-white p-6 rounded-lg shadow-lg transition-all hover:shadow-xl"
               >
-                {/* Product Image */}
-                <Image
-                  src={item.imageUrl}
-                  alt={item.name}
-                  width={500}
-                  height={500}
-                  className="h-20 w-20 object-cover rounded-lg"
-                />
+                <div className="flex items-center space-x-6">
+                  {/* Product Image */}
+                  <Image
+                    src={item.imageUrl}
+                    alt={item.name}
+                    width={80}
+                    height={80}
+                    className="object-cover rounded-lg"
+                  />
 
-                {/* Product Details */}
-                <div className="flex-1 ml-4">
-                  <h2 className="text-xl font-semibold text-gray-800">
-                    {item.name}
-                  </h2>
-                  <p className="text-sm text-gray-500">{item.description}</p>
-                  <p className="text-lg text-gray-900 font-medium mt-1">
-                    ${item.price.toFixed(2)}
-                  </p>
-                  <div className="flex items-center justify-between mt-2 text-gray-700">
-                    <span className="text-sm">Quantity: {item.quantity}</span>
-                    <button
-                      className="text-red-500 hover:text-red-700"
-                      onClick={() => decrementItemQuantity(item.id)} // Adjusted to work with MongoDB's id
-                    >
-                      Remove
-                    </button>
+                  {/* Product Details */}
+                  <div className="flex-1">
+                    <h2 className="text-lg font-semibold text-gray-800">
+                      {item.name}
+                    </h2>
+                    <p className="text-sm text-gray-600">{item.description}</p>
+                    <p className="text-lg font-medium text-gray-900 mt-2">
+                      ${item.price.toFixed(2)}
+                    </p>
+                    <div className="flex items-center justify-between mt-4">
+                      <span className="text-sm text-gray-600">
+                        Quantity: {item.quantity}
+                      </span>
+                      <button
+                        className="text-red-600 hover:text-red-800 text-sm font-medium"
+                        onClick={() => decrementItemQuantity(item.id)}
+                      >
+                        Remove
+                      </button>
+                    </div>
                   </div>
                 </div>
               </li>
             ))}
           </ul>
 
-          {/* Total and Clear Cart */}
-          <div className="mt-8 flex justify-between items-center border-t pt-6">
-            <p className="text-2xl font-bold text-gray-900">
-              Total: ${totalPrice.toFixed(2)}
+          {/* Total, Clear Cart, and Checkout Buttons */}
+          <div className="mt-12 flex justify-between items-center border-t pt-6">
+            <p className="text-2xl font-semibold text-gray-900">
+              Total:{" "}
+              <span className="text-green-600">${totalPrice.toFixed(2)}</span>
             </p>
-            <button
-              className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
-              onClick={clearCart}
-            >
-              Clear Cart
-            </button>
+            <div className="space-x-4">
+              <button
+                className="px-6 py-3 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-all"
+                onClick={clearCart}
+              >
+                Clear Cart
+              </button>
+              <button
+                className="px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-all"
+                onClick={handleCheckout}
+              >
+                Proceed to Checkout
+              </button>
+            </div>
           </div>
         </>
       )}

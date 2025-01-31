@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useQuery } from "@apollo/client";
 import CategoryFilter from "@/components/CategoryFilter";
 import ProductCard from "@/components/ProductCard";
+import HeroSection from "@/components/HeroSection";
 import { GetCatalog } from "../app/graphql/queries/catalog.query";
 
 export default function HomePage() {
@@ -24,7 +25,8 @@ export default function HomePage() {
       : products.filter((product) => product.category === selectedCategory);
 
   return (
-    <div className="container mx-auto p-6">
+    <div className="container mx-auto p-2">
+      <HeroSection />
       <CategoryFilter
         onSelectCategory={setSelectedCategory}
         products={products}
