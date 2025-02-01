@@ -1,20 +1,29 @@
 import { gql } from "@apollo/client";
 
-// Query to get the catalog of products
+// ✅ Updated query to support pagination (cursor-based)
 export const GetCatalog = gql`
-  query GetCatalog {
-    getCatalog {
-      id
-      name
-      description
-      price
-      category
-      imageUrl
+  query GetCatalog($first: Int, $after: String) {
+    getCatalog(first: $first, after: $after) {
+      edges {
+        node {
+          id
+          name
+          description
+          price
+          category
+          imageUrl
+        }
+        cursor
+      }
+      pageInfo {
+        hasNextPage
+        endCursor
+      }
     }
   }
 `;
 
-// Query to get a single product by ID
+// ✅ Single product query (unchanged)
 export const GetCatalogById = gql`
   query GetCatalogById($id: ID!) {
     getCatalogById(id: $id) {

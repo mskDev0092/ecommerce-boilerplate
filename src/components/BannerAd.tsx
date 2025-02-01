@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 
-const HeroSection = () => {
+const BannerAd = () => {
   return (
     <section className="relative w-full h-[200px] sm:h-[100px] md:h-[100px] lg:h-[200px]">
       {/* Container with max-width and horizontal padding */}
@@ -21,4 +21,4 @@ const HeroSection = () => {
   );
 };
 
-export default HeroSection;
+export default BannerAd;

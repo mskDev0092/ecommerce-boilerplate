@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useMutation } from "@apollo/client";
+import { useRouter } from "next/navigation"; // ✅ Import Next.js router
 import { LOGIN } from "../../../../app/graphql/mutations/user.mutation";
 import client from "../../../../lib/apolloAuthClient";
 import Link from "next/link";
@@ -12,6 +13,7 @@ interface LoginFormData {
 }
 
 const LoginPage: React.FC = () => {
+  const router = useRouter(); // ✅ Initialize Next.js router
   const [formData, setFormData] = useState<LoginFormData>({
     email: "",
     password: "",
@@ -21,6 +23,19 @@ const LoginPage: React.FC = () => {
     client,
   });
 
+  useEffect(() => {
+    if (data?.login) {
+      console.log("Logged in user:", data.login);
+
+      // ✅ Check if the user is a seller and redirect
+      if (data.login.role === "SELLER") {
+        router.push("/dashboard"); // Redirect to dashboard
+      } else {
+        router.push("/home"); // Redirect to home for normal users
+      }
+    }
+  }, [data, router]);
+
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
@@ -29,8 +44,7 @@ const LoginPage: React.FC = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      const response = await login({ variables: { input: formData } });
-      console.log("Logged in user:", response.data.login);
+      await login({ variables: { input: formData } });
     } catch (err) {
       console.error("Error during login:", err);
     }
@@ -68,11 +82,6 @@ const LoginPage: React.FC = () => {
           </button>
         </form>
         {error && <p className="mt-4 text-sm text-red-500">{error.message}</p>}
-        {data && (
-          <p className="mt-4 text-sm text-green-500">
-            Welcome back, {data.login.name}!
-          </p>
-        )}
         <p className="mt-6 text-center text-gray-600">
           Don’t have an account?{" "}
           <Link href="/sign-up" className="text-blue-500 hover:underline">
