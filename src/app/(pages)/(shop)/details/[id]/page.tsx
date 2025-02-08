@@ -1,17 +1,20 @@
 "use client";
 
 import { FC } from "react";
-import { notFound } from "next/navigation"; // For handling 404
+import { notFound } from "next/navigation";
 import { useCart } from "../../../../../context/CartContext";
 import { useQuery } from "@apollo/client";
-import { GetCatalogById } from "../../../../graphql/queries/catalog.query"; // Adjust the import path accordingly
-import { useParams } from "next/navigation"; // Import for dynamic routing
+import { GetCatalogById } from "../../../../graphql/queries/catalog.query";
+import { useParams } from "next/navigation";
 import Image from "next/image";
+import { ShoppingCart } from "lucide-react";
+
 interface Product {
   id: string;
   name: string;
   description: string;
   price: number;
+  originalPrice?: number;
   imageUrl: string;
   seller?: {
     name?: string;
@@ -21,78 +24,122 @@ interface Product {
 }
 
 const ProductDetailPage: FC = () => {
-  const { id } = useParams(); // Use next/navigation's useParams() for dynamic routing
-
+  const { id } = useParams();
   const { addToCart } = useCart();
 
-  // Use Apollo Client to fetch the product by ID
   const { loading, error, data } = useQuery(GetCatalogById, {
     variables: { id },
-    skip: !id, // Skip the query if id is not available
+    skip: !id,
   });
 
-  // Handle loading state
-  if (loading) {
-    return <div>Loading...</div>; // Show loading message while fetching
-  }
-
-  // Handle error state
+  if (loading) return <div>Loading...</div>;
   if (error) {
     console.error("Error fetching product:", error);
-    notFound(); // Trigger 404 if there's an error
-    return null; // Return null as notFound will handle the navigation
+    notFound();
+    return null;
   }
 
-  // Check if product data is available
   const product: Product | undefined = data?.getCatalogById;
+  if (!product) return <div>Product not found</div>;
 
-  if (!product) {
-    return <div>Product not found</div>; // In case product is not available
-  }
+  // Calculate discount percentage
+  const discount =
+    product.originalPrice && product.originalPrice > product.price
+      ? Math.round(
+          ((product.originalPrice - product.price) / product.originalPrice) *
+            100
+        )
+      : null;
 
   return (
-    <div className="container mx-auto p-4 ">
-      <div className="flex flex-col lg:flex-row">
-        {/* Product Image */}
-        <div className="lg:w-1/2 mb-6 lg:mb-0 ">
-          <Image
-            src={product.imageUrl}
-            alt={product.name}
-            width={500}
-            height={800}
-            className="w-full h-96 object-cover rounded-lg shadow-lg"
-          />
+    <div className="container mx-auto p-4 lg:p-8 flex flex-col lg:flex-row gap-10">
+      {/* Left Section: Product Images */}
+      <div className="lg:w-1/2 flex flex-col">
+        <Image
+          src={product.imageUrl}
+          alt={product.name}
+          width={500}
+          height={500}
+          className="w-full h-[450px] object-contain rounded-lg shadow-md"
+        />
+
+        {/* Thumbnail Images */}
+        <div className="flex gap-2 mt-3">
+          {[product.imageUrl, product.imageUrl, product.imageUrl].map(
+            (img, index) => (
+              <Image
+                key={index}
+                src={img}
+                alt={`Thumbnail ${index + 1}`}
+                width={60}
+                height={60}
+                className="w-16 h-16 object-cover border rounded-md cursor-pointer hover:ring-2 hover:ring-gray-400"
+              />
+            )
+          )}
+        </div>
+      </div>
+
+      {/* Right Section: Product Details */}
+      <div className="lg:w-1/2">
+        {/* Product Name & Seller Info */}
+        <h1 className="text-2xl font-bold text-gray-900">{product.name}</h1>
+        <p className="text-gray-600 text-sm mt-1">
+          Seller:{" "}
+          <span className="font-semibold">
+            {product.seller?.name || "Unknown"}
+          </span>
+          | ⭐ {product.seller?.rating?.toFixed(1) || "N/A"}
+        </p>
+        <p className="text-gray-500 text-sm">
+          📞 Contact: {product.seller?.contact || "N/A"}
+        </p>
+
+        {/* Product Description */}
+        <p className="text-gray-700 text-sm mt-2">{product.description}</p>
+
+        {/* Lightning Deal Section */}
+        <div className="mt-3 bg-orange-100 border-l-4 border-orange-500 p-3 text-orange-700 rounded-lg">
+          <p className="font-semibold">
+            ⚡ Lightning Deal |{" "}
+            <span className="font-normal">Ends in: 03:08:20</span>
+          </p>
         </div>
 
-        {/* Product Details */}
-        <div className="lg:w-1/2 pl-0 lg:pl-8">
-          <h1 className="text-3xl font-bold text-gray-800">{product.name}</h1>
-          <p className="text-lg text-gray-600 mt-2">{product.description}</p>
-          <p className="text-xl text-blue-600 font-semibold mt-4">
-            ${product.price.toFixed(2)}
-          </p>
-
-          {/* Seller Info */}
-          <p className="text-sm text-gray-500 mt-4">
-            Seller: <strong>{product.seller?.name || "Unknown"}</strong>
-          </p>
-          <p className="text-sm text-gray-500 mt-1">
-            Rating: {product.seller?.rating || "No ratings"} ⭐
-          </p>
-          <p className="text-sm text-gray-500 mt-1">
-            Contact: {product.seller?.contact || "N/A"}
-          </p>
-
-          <button
-            className="mt-6 px-6 py-3 bg-blue-500 text-white rounded hover:bg-blue-600 transition-colors"
-            onClick={() => addToCart(product)}
-          >
-            Add to Cart
-          </button>
+        {/* Pricing Section */}
+        <div className="mt-4 flex items-center space-x-2">
+          <span className="text-3xl font-bold text-red-600">
+            Rs. {product.price.toLocaleString()}
+          </span>
+          {discount && (
+            <>
+              <span className="text-gray-500 line-through text-lg">
+                Rs. {product.originalPrice?.toLocaleString()}
+              </span>
+              <span className="text-sm text-orange-600 font-semibold">
+                -{discount}% limited time
+              </span>
+            </>
+          )}
         </div>
+
+        {/* Free Shipping & Returns */}
+        <div className="mt-3 text-sm text-green-600">
+          ✅ Free shipping on all orders
+          <br />✅ Free returns & price adjustment
+        </div>
+
+        {/* Add to Cart Button */}
+        <button
+          className="mt-6 w-full bg-orange-500 text-white py-3 text-lg font-semibold rounded-lg flex items-center justify-center gap-2 hover:bg-orange-600 transition"
+          onClick={() => addToCart(product)}
+        >
+          <ShoppingCart className="w-6 h-6" /> Add to Cart
+        </button>
       </div>
     </div>
   );
+  sa;
 };
 
 export default ProductDetailPage;

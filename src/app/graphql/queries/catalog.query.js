@@ -12,6 +12,11 @@ export const GetCatalog = gql`
           price
           category
           imageUrl
+          seller {
+            name
+            rating
+            contact
+          }
         }
         cursor
       }
@@ -31,6 +36,7 @@ export const GetCatalogById = gql`
       name
       description
       price
+      category
       imageUrl
       seller {
         name

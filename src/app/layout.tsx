@@ -18,7 +18,9 @@ export default function RootLayout({
         <ApolloProvider client={catalogClient}>
           <CartProvider>
             <Navbar />
-            <main className="container mx-auto p-4">{children}</main>
+            <main className="container mx-auto p-4 sm:p-6 lg:px-16 xl:px-24">
+              {children}
+            </main>
           </CartProvider>
         </ApolloProvider>
       </body>

@@ -10,7 +10,7 @@ import { GetCatalog } from "@/app/graphql/queries/catalog.query";
 export default function HomePage() {
   const [selectedCategory, setSelectedCategory] = useState("All");
   const { loading, error, data, fetchMore } = useQuery(GetCatalog, {
-    variables: { first: 10, after: null }, // Load first 10 products
+    variables: { first: 30 }, // Load first 10 products
     notifyOnNetworkStatusChange: true,
   });
 
@@ -72,7 +72,7 @@ export default function HomePage() {
         onSelectCategory={setSelectedCategory}
         products={products}
       />
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 mt-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6 mt-4">
         {filteredProducts.map((product) => (
           <ProductCard key={product.id} product={product} />
         ))}

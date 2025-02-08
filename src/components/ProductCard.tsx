@@ -2,58 +2,89 @@
 
 import { FC } from "react";
 import Link from "next/link";
-import { useCart } from "../context/CartContext";
 import { Product } from "@/types";
 import Image from "next/image";
-import React from "react";
+import { useCart } from "@/context/CartContext";
+import { ShoppingCart } from "lucide-react";
+
 interface ProductCardProps {
   product: Product;
 }
 
 const ProductCard: FC<ProductCardProps> = ({ product }) => {
-  const { addToCart } = useCart();
+  const { addToCart, getItemQuantity } = useCart();
+  const itemQuantity = getItemQuantity?.(product.id) || 0; // Ensure no errors if undefined
 
-  const handleAddToCart = () => {
+  const handleAddToCart = (e: React.MouseEvent) => {
+    e.preventDefault();
     addToCart(product);
   };
 
   return (
-    <div className="bg-white rounded-lg shadow-md overflow-hidden flex flex-col group hover:shadow-lg transition-shadow">
-      {/* Link to product details */}
-      <Link href={`/details/${product.id}`}>
-        <div className="relative h-56 cursor-pointer">
+    <div
+      className="bg-white rounded-2xl shadow-lg overflow-hidden group transition-all p-5 flex flex-col border border-gray-200 
+                  hover:shadow-2xl hover:-translate-y-1 hover:ring-2 hover:ring-gray-200"
+    >
+      {/* Image Wrapper */}
+      <Link href={`/details/${product.id}`} className="relative block">
+        <div className="w-full h-52 flex items-center justify-center overflow-hidden">
           <Image
             src={product.imageUrl}
             alt={product.name}
-            width={500}
-            height={500}
-            className="absolute inset-0 w-full h-full object-cover rounded-t-lg group-hover:scale-105 transition-transform"
+            width={200}
+            height={200}
+            className="object-contain max-h-full group-hover:scale-105 transition-transform"
           />
-        </div>
-        <div className="p-4 flex flex-col">
-          <h2 className="text-lg font-semibold text-gray-800 group-hover:text-blue-600 transition-colors">
-            {product.name}
-          </h2>
-          <p className="text-sm text-gray-600 mt-2 mb-4">
-            {product.description.length > 100
-              ? `${product.description.slice(0, 100)}...`
-              : product.description}
-          </p>
-          <p className="text-lg text-blue-600 font-semibold">
-            ${product.price.toFixed(2)}
-          </p>
         </div>
       </Link>
 
-      {/* Add to Cart Button */}
-      <button
-        className="mt-auto px-4 py-2 bg-blue-500 text-white rounded-b-lg hover:bg-blue-600 transition-colors"
-        onClick={handleAddToCart}
-      >
-        Add to Cart
-      </button>
+      {/* Product Details */}
+      <div className="mt-4 flex flex-col gap-2">
+        <h2
+          className="text-sm font-semibold text-gray-800 truncate"
+          title={product.name}
+        >
+          {product.name}
+        </h2>
+
+        {/* Price & Cart Icon - Aligned */}
+        <div className="flex justify-between items-center mt-1">
+          <p className="text-lg font-bold text-red-600">
+            Rs. {product.price.toLocaleString()}
+            {product.originalPrice && (
+              <span className="text-gray-400 line-through text-sm ml-2">
+                {product.originalPrice.toLocaleString()}
+              </span>
+            )}
+          </p>
+          <button
+            onClick={handleAddToCart}
+            className="relative p-2 rounded-full hover:bg-gray-100 transition flex items-center justify-center"
+          >
+            <ShoppingCart className="w-5 h-5 text-gray-500 hover:text-gray-800" />
+
+            {/* Cart Count Badge (Per Product) */}
+            {itemQuantity > 0 && (
+              <span className="absolute -top-2 -right-2 bg-red-600 text-white text-xs font-bold w-5 h-5 flex items-center justify-center rounded-full shadow-md">
+                {itemQuantity}
+              </span>
+            )}
+          </button>
+        </div>
+
+        {/* Seller & Rating - Aligned */}
+        <div className="flex justify-between items-center text-xs text-gray-600">
+          <span className="font-medium">
+            {product.seller?.name || "Unknown"}
+          </span>
+          <span className="flex items-center space-x-1">
+            ⭐{" "}
+            {product.seller?.rating ? product.seller.rating.toFixed(1) : "N/A"}
+          </span>
+        </div>
+      </div>
     </div>
   );
 };
 
-export default React.memo(ProductCard);
+export default ProductCard;
