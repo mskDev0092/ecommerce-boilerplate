@@ -1,22 +1,27 @@
 "use client";
-import { createContext, useContext, useState } from "react";
-import { useEffect } from "react";
+import { createContext, useContext, useState, useEffect } from "react";
+import { CartItem, Product } from "@/types";
 
-const CartContext = createContext<any>(null);
+interface CartContextType {
+  cartItems: CartItem[];
+  addToCart: (product: Product) => void;
+  decrementItemQuantity: (productId: string) => void;
+  clearCart: () => void;
+}
+
+const CartContext = createContext<CartContextType | null>(null);
 
 export function CartProvider({ children }: { children: React.ReactNode }) {
-  const [cartItems, setCartItems] = useState<any[]>([]);
+  const [cartItems, setCartItems] = useState<CartItem[]>([]);
 
   useEffect(() => {
-    // Check if cart items are stored in localStorage and initialize state
     const savedCart = localStorage.getItem("cart");
     if (savedCart) {
       setCartItems(JSON.parse(savedCart));
     }
   }, []);
 
-  // Add to Cart
-  const addToCart = (product: any) => {
+  const addToCart = (product: Product) => {
     setCartItems((prevItems) => {
       const existingItem = prevItems.find((item) => item._id === product._id);
       if (existingItem) {
@@ -30,8 +35,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     });
   };
 
-  // Remove Item from Cart
-  const decrementItemQuantity = (productId: any) => {
+  const decrementItemQuantity = (productId: string) => {
     setCartItems((prevItems) =>
       prevItems
         .map((item) =>
@@ -43,7 +47,6 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     );
   };
 
-  // Clear Cart
   const clearCart = () => {
     setCartItems([]);
     localStorage.removeItem("cart");
@@ -62,4 +65,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   );
 }
 
-export const useCart = () => useContext(CartContext);
+export const useCart = () => {
+  const context = useContext(CartContext);
+  if (!context) throw new Error("useCart must be used within CartProvider");
+  return context;
+};

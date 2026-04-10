@@ -1,44 +1,25 @@
 import { NextResponse } from "next/server";
-import clientPromise from "../../../../lib/mongodb"; // MongoDB client connection setup
-import { ObjectId } from "mongodb"; // MongoDB ObjectId for querying
 
 export async function GET(
   req: Request,
-  { params }: { params: Promise<{ id: string }> } // Update the type of params to be a Promise
+  { params }: { params: Promise<{ id: string }> }
 ) {
-  const resolvedParams = await params; // Unwrap the params Promise
-  const { id } = resolvedParams; // Extract product ID from unwrapped params
+  const resolvedParams = await params;
+  const { id } = resolvedParams;
 
   try {
-    const client = await clientPromise; // Connect to MongoDB
-    const db = client.db("products_db");
-    const collection = db.collection("products"); // Your MongoDB collection
-
-    // Ensure that the id is a valid ObjectId for MongoDB
-    if (!ObjectId.isValid(id)) {
-      return NextResponse.json(
-        { message: "Invalid product ID" },
-        { status: 400 }
-      );
-    }
-
-    const product = await collection.findOne({
-      _id: new ObjectId(id),
-    });
+    const res = await fetch("/api/products");
+    const products = await res.json();
+    const product = products.find((p: { _id: string }) => p._id === id);
 
     if (!product) {
-      return NextResponse.json(
-        { message: "Product not found" },
-        { status: 404 }
-      );
+      return NextResponse.json({ message: "Product not found" }, { status: 404 });
     }
 
-    return NextResponse.json(product, { status: 200 }); // Return the product as a JSON response
+    return NextResponse.json(product, { status: 200 });
   } catch (error) {
     console.error("Server error:", error);
-    return NextResponse.json(
-      { message: "Server error", error: error.message },
-      { status: 500 }
-    );
+    const message = error instanceof Error ? error.message : "Unknown error";
+    return NextResponse.json({ message: "Server error", error: message }, { status: 500 });
   }
 }
